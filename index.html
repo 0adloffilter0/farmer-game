@@ -1,0 +1,646 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farm Tycoon 🌻</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root {
+  --green:#397d42;
+  --dark:#245c32;
+  --light:#e9f5d9;
+  --yellow:#ffdc65;
+  --cream:#fffbea;
+  --brown:#92633b;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Nunito,sans-serif;
+  background:#f4f7df;
+  color:#315b32;
+}
+button {font-family:inherit;cursor:pointer;border:0}
+#login {
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  background:linear-gradient(135deg,#d8edb6,#fff0a5);
+}
+.login-card {
+  background:white;
+  padding:40px;
+  border-radius:28px;
+  width:100%;
+  max-width:420px;
+  text-align:center;
+  box-shadow:0 12px 35px #527a3230;
+}
+.logo {font-size:65px}
+.login-card h1 {font-size:38px;margin:5px}
+.login-card p {color:#78916c}
+input {
+  padding:15px;
+  border:2px solid #d9e8c7;
+  border-radius:13px;
+  width:100%;
+  font-size:17px;
+  margin:15px 0;
+  outline:none;
+}
+input:focus {border-color:var(--green)}
+.main-btn {
+  background:var(--green);
+  color:white;
+  padding:14px 25px;
+  border-radius:14px;
+  font-weight:900;
+  font-size:16px;
+}
+.main-btn:hover {background:var(--dark)}
+#game {display:none}
+header {
+  background:var(--green);
+  color:white;
+  padding:15px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+header h1 {margin:0;font-size:25px}
+.stats {display:flex;gap:12px;flex-wrap:wrap}
+.stat {
+  background:#ffffff20;
+  padding:9px 15px;
+  border-radius:12px;
+  font-weight:900;
+}
+.container {max-width:1200px;margin:auto;padding:25px}
+.welcome {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:20px;
+}
+.welcome h2 {margin:0;font-size:27px}
+.level-box {
+  background:white;
+  padding:15px;
+  border-radius:16px;
+  margin-bottom:20px;
+}
+.progress {
+  height:13px;
+  background:#e4ebd7;
+  border-radius:20px;
+  overflow:hidden;
+  margin-top:9px;
+}
+.progress div {
+  height:100%;
+  background:#f1c841;
+  width:0%;
+  transition:.3s;
+}
+.layout {
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:20px;
+}
+.panel {
+  background:white;
+  border-radius:20px;
+  padding:20px;
+  box-shadow:0 5px 15px #527a3210;
+}
+.panel h3 {margin:0 0 15px;font-size:21px}
+.farm {
+  background:#d9edbb;
+  border-radius:17px;
+  padding:18px;
+}
+.plots {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+.plot {
+  min-height:120px;
+  background:#a8cb7b;
+  border:3px solid #83aa59;
+  border-radius:15px;
+  color:#315b32;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  font-size:14px;
+  font-weight:900;
+  gap:5px;
+  padding:10px;
+}
+.plot:hover {filter:brightness(1.05)}
+.plot .crop {font-size:34px}
+.plot small {font-size:11px}
+.ready {background:#f9dc72;border-color:#e9bd42}
+.shop-list {display:grid;gap:10px}
+.seed {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:#f5f8e9;
+  padding:11px;
+  border-radius:12px;
+  gap:8px;
+}
+.seed-info {font-size:14px}
+.seed-info strong {display:block;font-size:15px}
+.seed button,.sell-btn {
+  background:#6b9d4c;
+  color:white;
+  padding:9px 12px;
+  border-radius:10px;
+  font-weight:900;
+}
+.seed button:disabled {background:#bbb;cursor:not-allowed}
+.section {margin-top:20px}
+.market {
+  background:#fff4c7;
+  border:2px solid #f2d77a;
+  border-radius:16px;
+  padding:15px;
+  margin-top:15px;
+}
+.customer {font-size:35px}
+.market button {margin-top:10px}
+.inventory {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.item {
+  background:#edf5df;
+  padding:10px 12px;
+  border-radius:10px;
+  font-weight:800;
+}
+.notice {
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#245c32;
+  color:white;
+  padding:12px 22px;
+  border-radius:14px;
+  display:none;
+  box-shadow:0 5px 20px #0002;
+  z-index:10;
+  text-align:center;
+}
+footer {text-align:center;padding:25px;color:#829576}
+@media(max-width:750px) {
+  .layout {grid-template-columns:1fr}
+  .plots {grid-template-columns:repeat(2,1fr)}
+  header {justify-content:center}
+  .container {padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- START SCREEN -->
+<div id="login">
+  <div class="login-card">
+    <div class="logo">🌻</div>
+    <h1>Farm Tycoon</h1>
+    <p>Grow your farm. Build your business. Become a millionaire!</p>
+    <h3>👩‍🌾 What's your farmer name?</h3>
+    <input id="playerName" placeholder="Enter your name..." maxlength="18">
+    <button class="main-btn" onclick="startGame()">START FARMING 🚜</button>
+    <p>🌱 Your adventure starts with $100!</p>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game">
+<header>
+  <h1>🌻 Farm Tycoon</h1>
+  <div class="stats">
+    <div class="stat">💰 $<span id="money">100</span></div>
+    <div class="stat">⭐ Level <span id="level">1</span></div>
+    <div class="stat">🌾 <span id="xp">0</span> XP</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="welcome">
+    <h2>Welcome, <span id="farmerName"></span>! 👋</h2>
+    <div>🏡 Your little farm awaits!</div>
+  </div>
+
+  <div class="level-box">
+    <strong>⭐ Farmer progress</strong>
+    <span style="float:right" id="progressText">0 / 100 XP</span>
+    <div class="progress"><div id="progressBar"></div></div>
+    <small>Level up to unlock new seeds and opportunities!</small>
+  </div>
+
+  <div class="layout">
+    <!-- FARM -->
+    <div class="panel">
+      <h3>🌱 My Farm</h3>
+      <div class="farm">
+        <p>🚜 Click an empty plot to plant your selected seed!</p>
+        <div class="plots" id="plots"></div>
+      </div>
+
+      <div class="section">
+        <h3>🎒 My Inventory</h3>
+        <div class="inventory" id="inventory"></div>
+      </div>
+
+      <div class="section">
+        <h3>🛒 Farm Market</h3>
+        <div class="market">
+          <div class="customer">🧑‍🌾</div>
+          <strong>Farmer Joe - Your customer!</strong>
+          <p>"Hello! I'll buy your harvested crops. Let's make a deal!"</p>
+          <div id="marketInventory"></div>
+          <button class="main-btn" onclick="sellAll()">SELL ALL CROPS 💰</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHOP -->
+    <div>
+      <div class="panel">
+        <h3>🌻 Seed Shop</h3>
+        <p>Buy seeds to grow your business!</p>
+        <div class="shop-list" id="shop"></div>
+        <p style="font-size:12px;color:#839477">
+          🔒 More seeds unlock when you level up!
+        </p>
+      </div>
+
+      <div class="panel section">
+        <h3>📋 How to play</h3>
+        <p>1. 💰 Buy seeds.</p>
+        <p>2. 🌱 Select a seed.</p>
+        <p>3. 🚜 Plant it in an empty plot.</p>
+        <p>4. ⏳ Wait for it to grow.</p>
+        <p>5. 🥕 Harvest your crops.</p>
+        <p>6. 💵 Sell them to customers.</p>
+        <p>7. ⭐ Earn XP and level up!</p>
+      </div>
+
+      <div class="panel section">
+        <h3>🏆 Your achievements</h3>
+        <p id="achievement">🌱 Beginner Farmer</p>
+        <p>Harvested: <strong id="harvested">0</strong></p>
+        <p>Sold: <strong id="sold">0</strong></p>
+      </div>
+    </div>
+  </div>
+</div>
+<footer>🌻 Farm Tycoon • Learn, Grow & Earn! 🌻</footer>
+</div>
+
+<div class="notice" id="notice"></div>
+
+<script>
+const seeds = [
+  {name:"Carrot",icon:"🥕",cost:10,value:20,time:10,level:1},
+  {name:"Wheat",icon:"🌾",cost:15,value:28,time:12,level:1},
+  {name:"Tomato",icon:"🍅",cost:25,value:45,time:15,level:2},
+  {name:"Corn",icon:"🌽",cost:35,value:65,time:18,level:3},
+  {name:"Strawberry",icon:"🍓",cost:50,value:95,time:22,level:4},
+  {name:"Watermelon",icon:"🍉",cost:75,value:145,time:28,level:5},
+  {name:"Pineapple",icon:"🍍",cost:100,value:200,time:35,level:6}
+];
+
+let player = {
+  name:"",
+  money:100,
+  level:1,
+  xp:0,
+  selected:null,
+  seeds:{},
+  crops:{},
+  plots:Array(6).fill(null),
+  harvested:0,
+  sold:0
+};
+
+function save() {
+  localStorage.setItem("farmTycoonSave",JSON.stringify(player));
+}
+
+function startGame() {
+  const name=document.getElementById("playerName").value.trim();
+  if(!name) {
+    alert("Please enter your farmer name!");
+    return;
+  }
+
+  const saved=localStorage.getItem("farmTycoonSave");
+
+  if(saved) {
+    const old=JSON.parse(saved);
+    if(old.name.toLowerCase()===name.toLowerCase()) {
+      player={...player,...old};
+      // Ensure older saves have all required fields
+      player.seeds=player.seeds||{};
+      player.crops=player.crops||{};
+      player.plots=player.plots||Array(6).fill(null);
+    } else {
+      player.name=name;
+    }
+  } else {
+    player.name=name;
+  }
+
+  showGame();
+}
+
+function showGame() {
+  document.getElementById("login").style.display="none";
+  document.getElementById("game").style.display="block";
+  document.getElementById("farmerName").textContent=player.name;
+  render();
+}
+
+function notify(message) {
+  const n=document.getElementById("notice");
+  n.textContent=message;
+  n.style.display="block";
+  setTimeout(()=>n.style.display="none",2300);
+}
+
+function buySeed(name) {
+  const seed=seeds.find(s=>s.name===name);
+
+  if(player.level<seed.level) {
+    notify("🔒 Unlock this seed at level "+seed.level);
+    return;
+  }
+  if(player.money<seed.cost) {
+    notify("Not enough money! 💸");
+    return;
+  }
+
+  player.money-=seed.cost;
+  player.seeds[name]=(player.seeds[name]||0)+1;
+  player.selected=name;
+
+  notify(seed.icon+" "+name+" seed purchased!");
+  save();
+  render();
+}
+
+function selectSeed(name) {
+  if((player.seeds[name]||0)<=0) {
+    notify("Buy this seed first!");
+    return;
+  }
+  player.selected=name;
+  notify("Selected "+name+" seeds! 🌱");
+  render();
+}
+
+function plant(index) {
+  if(player.plots[index]) {
+    const plot=player.plots[index];
+
+    if(plot.ready) {
+      player.crops[plot.name]=(player.crops[plot.name]||0)+1;
+      player.harvested++;
+      player.plots[index]=null;
+      addXP(15);
+      notify("🎉 Harvested "+plot.name+"!");
+      save();
+      render();
+    } else {
+      notify("⏳ Your crop is still growing!");
+    }
+    return;
+  }
+
+  if(!player.selected) {
+    notify("Select or buy a seed first!");
+    return;
+  }
+
+  if((player.seeds[player.selected]||0)<=0) {
+    notify("You don't have this seed!");
+    return;
+  }
+
+  const seed=seeds.find(s=>s.name===player.selected);
+  player.seeds[player.selected]--;
+
+  player.plots[index]={
+    name:seed.name,
+    plantedAt:Date.now(),
+    ready:false
+  };
+
+  notify("🌱 "+seed.name+" planted!");
+  save();
+  render();
+}
+
+function addXP(amount) {
+  player.xp+=amount;
+
+  while(player.xp>=100) {
+    player.xp-=100;
+    player.level++;
+    player.money+=30;
+    notify("🎊 LEVEL UP! Welcome to level "+player.level+"! +$30");
+  }
+}
+
+function sellAll() {
+  let total=0;
+  let count=0;
+
+  for(const seed of seeds) {
+    const quantity=player.crops[seed.name]||0;
+    total+=quantity*seed.value;
+    count+=quantity;
+  }
+
+  if(count===0) {
+    notify("You don't have any crops to sell!");
+    return;
+  }
+
+  player.money+=total;
+  player.sold+=count;
+  player.crops={};
+  addXP(count*10);
+
+  notify("💰 Sold "+count+" crops for $"+total+"!");
+  save();
+  render();
+}
+
+function render() {
+  document.getElementById("money").textContent=player.money;
+  document.getElementById("level").textContent=player.level;
+  document.getElementById("xp").textContent=player.xp;
+
+  document.getElementById("progressText").textContent=
+    player.xp+" / 100 XP";
+
+  document.getElementById("progressBar").style.width=
+    player.xp+"%";
+
+  // FARM PLOTS
+  const plots=document.getElementById("plots");
+  plots.innerHTML="";
+
+  player.plots.forEach((plot,index)=>{
+    const button=document.createElement("button");
+    button.className="plot";
+
+    if(!plot) {
+      button.innerHTML="🟫<strong>Empty Plot</strong><small>Plant here +</small>";
+    } else {
+      const seed=seeds.find(s=>s.name===plot.name);
+      const elapsed=(Date.now()-plot.plantedAt)/1000;
+      const remaining=Math.max(0,Math.ceil(seed.time-elapsed));
+
+      plot.ready=remaining===0;
+
+      if(plot.ready) {
+        button.classList.add("ready");
+        button.innerHTML=`<span class="crop">${seed.icon}</span>
+          <strong>${plot.name}</strong><small>READY! Harvest 🌟</small>`;
+      } else {
+        button.innerHTML=`<span class="crop">🌱</span>
+          <strong>${plot.name}</strong>
+          <small>Growing... ${remaining}s</small>`;
+      }
+    }
+
+    button.onclick=()=>plant(index);
+    plots.appendChild(button);
+  });
+
+  // SHOP
+  const shop=document.getElementById("shop");
+  shop.innerHTML="";
+
+  seeds.forEach(seed=>{
+    const locked=player.level<seed.level;
+    const div=document.createElement("div");
+    div.className="seed";
+
+    const info=document.createElement("div");
+    info.className="seed-info";
+    info.innerHTML=`<strong>${seed.icon} ${seed.name}</strong>
+      $${seed.cost} • Sell $${seed.value}
+      <br>⏱ ${seed.time}s • Level ${seed.level}`;
+
+    const btn=document.createElement("button");
+    btn.textContent=locked?"🔒 Locked":"BUY";
+    btn.disabled=locked||player.money<seed.cost;
+    btn.onclick=()=>buySeed(seed.name);
+
+    div.append(info,btn);
+    shop.appendChild(div);
+  });
+
+  // INVENTORY
+  const inventory=document.getElementById("inventory");
+  inventory.innerHTML="";
+
+  let hasSeeds=false;
+
+  seeds.forEach(seed=>{
+    const qty=player.seeds[seed.name]||0;
+    if(qty>0) {
+      hasSeeds=true;
+      const item=document.createElement("button");
+      item.className="item";
+      item.textContent=seed.icon+" "+seed.name+" x"+qty+
+        (player.selected===seed.name?" ✓":"");
+      item.onclick=()=>selectSeed(seed.name);
+      inventory.appendChild(item);
+    }
+  });
+
+  if(!hasSeeds) inventory.textContent="No seeds yet. Visit the shop!";
+
+  // MARKET
+  const market=document.getElementById("marketInventory");
+  market.innerHTML="";
+
+  let hasCrops=false;
+
+  seeds.forEach(seed=>{
+    const qty=player.crops[seed.name]||0;
+    if(qty>0) {
+      hasCrops=true;
+      const item=document.createElement("div");
+      item.className="item";
+      item.style.margin="5px";
+      item.textContent=seed.icon+" "+seed.name+" x"+qty+
+        " ($"+qty*seed.value+")";
+      market.appendChild(item);
+    }
+  });
+
+  if(!hasCrops) market.textContent="No harvested crops yet! 🌱";
+
+  document.getElementById("harvested").textContent=player.harvested;
+  document.getElementById("sold").textContent=player.sold;
+
+  const achievements=[
+    "🌱 Beginner Farmer",
+    "🥕 Growing Business",
+    "🌽 Professional Farmer",
+    "🍓 Farming Expert",
+    "👑 Farm Tycoon"
+  ];
+
+  const achievementIndex=Math.min(
+    Math.floor(player.level/2),4
+  );
+
+  document.getElementById("achievement").textContent=
+    achievements[achievementIndex];
+
+  save();
+}
+
+// Update crop timers
+setInterval(()=>{
+  if(document.getElementById("game").style.display==="block") {
+    render();
+  }
+},1000);
+
+// Load previous player's name on the welcome screen
+const previous=localStorage.getItem("farmTycoonSave");
+if(previous) {
+  try {
+    document.getElementById("playerName").value=
+      JSON.parse(previous).name||"";
+  } catch(e) {}
+}
+</script>
+</body>
+</html>
